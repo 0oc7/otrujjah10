@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="otrujjah - إدارة الطلبات">
+    <title>إدارة الطلبات | otrujjah Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../client/assets/style.min.css">
+    <link rel="stylesheet" href="assets/style.min.css">
+</head>
+<body class="admin-page">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="admin-sidebar">
+        <div class="sidebar-header">
+            <img src="/client/assets/images/logo.png" alt="otrujjah" class="sidebar-logo">
+            <button class="sidebar-toggle" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-th-large"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="products.html" class="nav-item">
+                <i class="fas fa-spray-can"></i>
+                <span>إدارة المنتجات</span>
+            </a>
+            <a href="orders.html" class="nav-item active">
+                <i class="fas fa-shopping-bag"></i>
+                <span>الطلبات</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fas fa-users"></i>
+                <span>العملاء</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="adminLogout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>تسجيل الخروج</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <!-- Top Bar -->
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>إدارة الطلبات</h1>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="admin-profile">
+                    <img src="assets/images/admin-avatar.png" alt="Admin" class="profile-avatar">
+                    <div class="profile-info">
+                        <span class="profile-name" id="admin-name">المسؤول</span>
+                        <span class="profile-role">مدير النظام</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Orders Content -->
+        <div class="page-content">
+            <!-- Filters -->
+            <div class="actions-bar">
+                <div class="actions-right" style="width: 100%;">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input 
+                            type="text" 
+                            id="order-search" 
+                            placeholder="ابحث عن طلب برقم الطلب أو اسم العميل..."
+                        >
+                    </div>
+
+                    <select id="status-filter" class="filter-select">
+                        <option value="">جميع الحالات</option>
+                        <option value="pending">قيد الانتظار</option>
+                        <option value="confirmed">مؤكد</option>
+                        <option value="shipped">تم الشحن</option>
+                        <option value="delivered">تم التوصيل</option>
+                        <option value="cancelled">ملغي</option>
+                    </select>
+
+                    <button class="btn-secondary" onclick="exportOrders()">
+                        <i class="fas fa-download"></i>
+                        تصدير
+                    </button>
+                </div>
+            </div>
+
+            <!-- Orders Table -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-list"></i>
+                        قائمة الطلبات
+                    </h3>
+                </div>
+
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>العميل</th>
+                                    <th>المنتجات</th>
+                                    <th>المبلغ</th>
+                                    <th>الحالة</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body">
+                                <tr>
+                                    <td colspan="7" class="text-center">جاري تحميل الطلبات...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Order Details Modal -->
+    <div id="order-details-modal" class="admin-modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>تفاصيل الطلب #<span id="modal-order-id"></span></h3>
+                    <button class="modal-close" onclick="closeOrderModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-section">
+                        <h4>
+                            <i class="fas fa-info-circle"></i>
+                            معلومات الطلب
+                        </h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>حالة الطلب</label>
+                                <select id="order-status" class="form-control">
+                                    <option value="pending">قيد الانتظار</option>
+                                    <option value="confirmed">مؤكد</option>
+                                    <option value="shipped">تم الشحن</option>
+                                    <option value="delivered">تم التوصيل</option>
+                                    <option value="cancelled">ملغي</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>تاريخ الطلب</label>
+                                <input type="text" id="order-date" readonly class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>
+                            <i class="fas fa-user"></i>
+                            بيانات العميل
+                        </h4>
+                        <div id="customer-info"></div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>
+                            <i class="fas fa-box"></i>
+                            المنتجات المطلوبة
+                        </h4>
+                        <div id="order-items"></div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>
+                            <i class="fas fa-calculator"></i>
+                            ملخص الطلب
+                        </h4>
+                        <div id="order-summary"></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeOrderModal()">إغلاق</button>
+                    <button class="btn-primary" onclick="updateOrderStatus()">
+                        <i class="fas fa-save"></i>
+                        حفظ التغييرات
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if admin is logged in
+        function checkAdminAuth() {
+            const token = localStorage.getItem('otrujjah_auth_token') || sessionStorage.getItem('otrujjah_auth_token');
+            const userData = localStorage.getItem('otrujjah_user_data') || sessionStorage.getItem('otrujjah_user_data');
+            if (!token || !userData) {
+                window.location.href = '../client/login.html';
+                return false;
+            }
+            try {
+                const user = JSON.parse(userData);
+                if (user.role && user.role.toLowerCase() === 'admin') {
+                    return true;
+                }
+            } catch (e) {}
+            window.location.href = '../client/login.html';
+            return false;
+        }
+
+        // Logout function
+        function adminLogout() {
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                localStorage.removeItem('otrujjah_auth_token');
+                sessionStorage.removeItem('otrujjah_auth_token');
+                localStorage.removeItem('otrujjah_user_data');
+                sessionStorage.removeItem('otrujjah_user_data');
+                localStorage.removeItem('otrujjah_admin_token');
+                sessionStorage.removeItem('otrujjah_admin_token');
+                localStorage.removeItem('otrujjah_admin_user');
+                sessionStorage.removeItem('otrujjah_admin_user');
+                window.location.href = '../client/login.html';
+            }
+        }
+
+        // Load orders
+        function loadOrders() {
+            if (!checkAdminAuth()) return;
+            
+            // Load admin user info from shared client storage
+            const userData = localStorage.getItem('otrujjah_user_data') || sessionStorage.getItem('otrujjah_user_data');
+            if (userData) {
+                try {
+                    const adminUser = JSON.parse(userData);
+                    document.getElementById('admin-name').textContent = adminUser.username || 'المسؤول';
+                } catch (e) {}
+            }
+            
+            const tbody = document.getElementById('orders-table-body');
+            fetch('http://localhost:3000/api/orders/admin/all')
+                .then(response => response.json())
+                .then(data => {
+                    // Handle both direct data and {success, data} formats
+                    const orders = Array.isArray(data) ? data : (data.data || []);
+                    if (orders.length > 0) {
+                        tbody.innerHTML = orders.map(order => {
+                            // Parse products JSON safely
+                            let productsCount = 0;
+                            try {
+                                const products = typeof order.products === 'string' ? JSON.parse(order.products) : order.products;
+                                productsCount = Array.isArray(products) ? products.length : 0;
+                            } catch (e) {
+                                productsCount = 0;
+                            }
+                            
+                            return `
+                                <tr>
+                                    <td><strong>#${order.id}</strong></td>
+                                    <td>${order.username || order.email || 'عميل'}</td>
+                                    <td>${productsCount} منتجات</td>
+                                    <td><strong>${parseFloat(order.total_amount || 0).toLocaleString('ar-EG')} ج.م</strong></td>
+                                    <td><span class="status-badge status-${order.status || 'pending'}">${getStatusText(order.status || 'pending')}</span></td>
+                                    <td>${new Date(order.created_at).toLocaleDateString('ar-EG')}</td>
+                                    <td>
+                                        <button class="action-btn" onclick="viewOrderDetails(${order.id})" title="عرض">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center">لا توجد طلبات.</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading orders:', error);
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center">حدث خطأ أثناء تحميل الطلبات.</td></tr>';
+                });
+        }
+
+        // View order details
+        function viewOrderDetails(orderId) {
+            fetch(`http://localhost:3000/api/orders/${orderId}`)
+                .then(response => response.json())
+                .then(data => {
+                    // Handle both direct data and {success, data} formats
+                    const order = data.data || data;
+                    
+                    document.getElementById('modal-order-id').textContent = order.id;
+                    document.getElementById('order-status').value = order.status || 'pending';
+                    document.getElementById('order-date').value = new Date(order.created_at).toLocaleDateString('ar-EG');
+                    
+                    // Fill customer info
+                    const customerInfo = document.getElementById('customer-info');
+                    if (customerInfo) {
+                        customerInfo.innerHTML = `
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>اسم العميل</label>
+                                    <input type="text" value="${order.username || order.email || 'عميل'}" readonly class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label>البريد الإلكتروني</label>
+                                    <input type="text" value="${order.email || ''}" readonly class="form-control">
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    // Fill order items
+                    const orderItems = document.getElementById('order-items');
+                    if (orderItems) {
+                        try {
+                            const products = typeof order.products === 'string' ? JSON.parse(order.products) : order.products;
+                            if (Array.isArray(products) && products.length > 0) {
+                                orderItems.innerHTML = `
+                                    <div class="order-items-list">
+                                        ${products.map(product => {
+                                            const quantity = parseInt(product.quantity) || 1;
+                                            const price = parseFloat(product.price) || 0;
+                                            const total = quantity * price;
+                                            return `
+                                                <div class="order-item">
+                                                    <div class="order-item-info">
+                                                        <h5>${product.name || 'منتج غير مسمى'}</h5>
+                                                        <p>الكمية: ${quantity} × ${price.toLocaleString('ar-EG')} ج.م</p>
+                                                    </div>
+                                                    <div class="order-item-total">
+                                                        ${total.toLocaleString('ar-EG')} ج.م
+                                                    </div>
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                `;
+                            } else {
+                                orderItems.innerHTML = '<p>لا توجد منتجات في هذا الطلب</p>';
+                            }
+                        } catch (e) {
+                            orderItems.innerHTML = '<p>حدث خطأ أثناء عرض المنتجات</p>';
+                        }
+                    }
+                    
+                    // Fill order summary
+                    const orderSummary = document.getElementById('order-summary');
+                    if (orderSummary) {
+                        try {
+                            const shippingAddress = typeof order.shipping_address === 'string' ? JSON.parse(order.shipping_address) : order.shipping_address;
+                            const totalAmount = parseFloat(order.total_amount) || 0;
+                            const subtotal = Math.max(0, totalAmount - 50); // Assuming 50 JOD shipping
+                            
+                            orderSummary.innerHTML = `
+                                <div class="summary-row">
+                                    <span>المجموع الفرعي:</span>
+                                    <strong>${subtotal.toLocaleString('ar-EG')} ج.م</strong>
+                                </div>
+                                <div class="summary-row">
+                                    <span>الشحن:</span>
+                                    <strong>50.00 ج.م</strong>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>الإجمالي:</span>
+                                    <strong>${totalAmount.toLocaleString('ar-EG')} ج.م</strong>
+                                </div>
+                                <div class="form-group">
+                                    <label>عنوان التوصيل</label>
+                                    <textarea readonly class="form-control">${shippingAddress?.address || ''}, ${shippingAddress?.city || ''}, ${shippingAddress?.governorate || ''}</textarea>
+                                </div>
+                            `;
+                        } catch (e) {
+                            orderSummary.innerHTML = '<p>حدث خطأ أثناء عرض ملخص الطلب</p>';
+                        }
+                    }
+                    
+                    document.getElementById('order-details-modal').classList.add('active');
+                })
+                .catch(error => {
+                    console.error('Error loading order details:', error);
+                    alert('حدث خطأ أثناء تحميل تفاصيل الطلب.');
+                });
+        }
+
+        // Close order modal
+        function closeOrderModal() {
+            document.getElementById('order-details-modal').classList.remove('active');
+        }
+
+        // Update order status
+        function updateOrderStatus() {
+            const orderId = document.getElementById('modal-order-id').textContent;
+            const status = document.getElementById('order-status').value;
+            
+            fetch(`http://localhost:3000/api/orders/${orderId}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: status })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('تم تحديث حالة الطلب بنجاح');
+                closeOrderModal();
+                loadOrders();
+            })
+            .catch(error => {
+                console.error('Error updating order status:', error);
+                alert('حدث خطأ أثناء تحديث حالة الطلب.');
+            });
+        }
+
+        // Get status text
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'قيد الانتظار',
+                'confirmed': 'مؤكد',
+                'shipped': 'تم الشحن',
+                'delivered': 'تم التوصيل',
+                'cancelled': 'ملغي'
+            };
+            return statusMap[status] || status;
+        }
+
+        // Export orders
+        function exportOrders() {
+            alert('ميزة التصدير قيد التطوير.');
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadOrders();
+            
+            // Setup sidebar
+            const sidebar = document.getElementById('admin-sidebar');
+            const toggle = document.getElementById('sidebar-toggle');
+            const mobileToggle = document.getElementById('mobile-menu-toggle');
+
+            if (toggle) {
+                toggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('collapsed');
+                });
+            }
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    sidebar.classList.toggle('active');
+                });
+            }
+
+            // Close mobile sidebar when clicking outside
+            document.addEventListener('click', (e) => {
+                if (sidebar.classList.contains('active') && !sidebar.contains(e.target) && !mobileToggle.contains(e.target)) {
+                    sidebar.classList.remove('active');
+                }
+            });
+            
+            // Search functionality
+            document.getElementById('order-search').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#orders-table-body tr');
+                
+                rows.forEach(row => {
+                    const orderId = row.querySelector('td:nth-child(1)')?.textContent.toLowerCase() || '';
+                    const customerName = row.querySelector('td:nth-child(2)')?.textContent.toLowerCase() || '';
+                    if (orderId.includes(searchTerm) || customerName.includes(searchTerm) || searchTerm === '') {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Status filter
+            document.getElementById('status-filter').addEventListener('change', function() {
+                const status = this.value;
+                const rows = document.querySelectorAll('#orders-table-body tr');
+                
+                rows.forEach(row => {
+                    const rowStatus = row.querySelector('.status-badge')?.className.split(' ').find(cls => cls.startsWith('status-'))?.replace('status-', '') || '';
+                    if (status === '' || rowStatus === status) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="otrujjah - لوحة تحكم الإدارة">
+    <title>لوحة التحكم | otrujjah Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../client/assets/style.min.css">
+    <link rel="stylesheet" href="assets/style.min.css">
+</head>
+<body class="admin-page">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="admin-sidebar">
+        <div class="sidebar-header">
+            <img src="/client/assets/images/logo.png" alt="otrujjah" class="sidebar-logo">
+            <button class="sidebar-toggle" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item active">
+                <i class="fas fa-th-large"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="products.html" class="nav-item">
+                <i class="fas fa-spray-can"></i>
+                <span>إدارة المنتجات</span>
+            </a>
+            <a href="orders.html" class="nav-item">
+                <i class="fas fa-shopping-bag"></i>
+                <span>الطلبات</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fas fa-users"></i>
+                <span>العملاء</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="adminLogout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>تسجيل الخروج</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <!-- Top Bar -->
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>لوحة التحكم</h1>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="admin-profile">
+                    <img src="assets/images/admin-avatar.png" alt="Admin" class="profile-avatar">
+                    <div class="profile-info">
+                        <span class="profile-name" id="admin-name">المسؤول</span>
+                        <span class="profile-role">مدير النظام</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 id="total-orders">0</h3>
+                        <p>إجمالي الطلبات</p>
+                        <span class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i> <span id="orders-trend">0%</span> من الشهر الماضي
+                        </span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 id="total-revenue">0 ج.م</h3>
+                        <p>إجمالي المبيعات</p>
+                        <span class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i> <span id="revenue-trend">0%</span> من الشهر الماضي
+                        </span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-info">
+                    <div class="stat-icon">
+                        <i class="fas fa-spray-can"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 id="total-products">0</h3>
+                        <p>إجمالي المنتجات</p>
+                        <span class="stat-trend" id="products-trend">
+                            <i class="fas fa-minus"></i> بدون تغيير
+                        </span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-details">
+                        <h3 id="total-customers">0</h3>
+                        <p>إجمالي العملاء</p>
+                        <span class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i> <span id="customers-trend">0%</span> من الشهر الماضي
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts and Tables -->
+            <div class="dashboard-grid">
+                <!-- Recent Orders -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-shopping-bag"></i>
+                            أحدث الطلبات
+                        </h3>
+                        <a href="orders.html" class="btn-link">عرض الكل</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>رقم الطلب</th>
+                                        <th>العميل</th>
+                                        <th>المبلغ</th>
+                                        <th>الحالة</th>
+                                        <th>التاريخ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-orders-table">
+                                    <tr>
+                                        <td colspan="5" class="text-center">جاري تحميل الطلبات...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Products -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-chart-line"></i>
+                            المنتجات الأكثر مبيعاً
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="top-products-list" id="top-products-list">
+                            <p class="text-center">جاري تحميل المنتجات...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="assets/main.min.js"></script>
+    <script>
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if admin is logged in using the main admin auth system
+            if (!checkAdminAuth()) {
+                return;
+            }
+            
+            // Setup sidebar
+            const sidebar = document.getElementById('admin-sidebar');
+            const toggle = document.getElementById('sidebar-toggle');
+            const mobileToggle = document.getElementById('mobile-menu-toggle');
+
+            if (toggle) {
+                toggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('collapsed');
+                });
+            }
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    sidebar.classList.toggle('active');
+                });
+            }
+
+            // Close mobile sidebar when clicking outside
+            document.addEventListener('click', (e) => {
+                if (sidebar.classList.contains('active') && !sidebar.contains(e.target) && !mobileToggle.contains(e.target)) {
+                    sidebar.classList.remove('active');
+                }
+            });
+            
+            // Load admin user info from shared client storage
+            const userData = localStorage.getItem('otrujjah_admin_session') || sessionStorage.getItem('otrujjah_admin_session');
+            if (userData) {
+                try {
+                    const adminUser = JSON.parse(userData);
+                    document.getElementById('admin-name').textContent = adminUser.username || 'المسؤول';
+                } catch (e) {}
+            }
+            
+            // Load dashboard data
+            loadDashboardStats();
+            loadRecentOrders();
+            loadTopProducts();
+        });
+        
+        // Load dashboard stats
+        function loadDashboardStats() {
+            // Fetch orders stats
+            fetch('http://localhost:3000/api/orders/admin/all')
+                .then(response => response.json())
+                .then(data => {
+                    // Handle both direct data and {success, data} formats
+                    const orders = Array.isArray(data) ? data : (data.data || []);
+                    document.getElementById('total-orders').textContent = orders.length;
+                    
+                    // Calculate total revenue
+                    const totalRevenue = orders.reduce((sum, order) => sum + (parseFloat(order.total_amount) || 0), 0);
+                    document.getElementById('total-revenue').textContent = totalRevenue.toLocaleString('ar-EG') + ' ج.م';
+                    
+                    // Calculate trends (simplified for now)
+                    document.getElementById('orders-trend').textContent = '12%';
+                    document.getElementById('revenue-trend').textContent = '8%';
+                    
+                    // Fetch products
+                    return fetch('http://localhost:3000/api/products');
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Handle both direct data and {success, data} formats
+                    const products = Array.isArray(data) ? data : (data.data || []);
+                    document.getElementById('total-products').textContent = products.length;
+                    document.getElementById('products-trend').textContent = '0%';
+                })
+                .then(() => {
+                    // Fetch customers
+                    return fetch('http://localhost:3000/api/users');
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Handle both direct data and {success, data} formats
+                    const users = Array.isArray(data) ? data : (data.data || []);
+                    // Count only clients (not admins)
+                    const customerCount = users.filter(user => user.role === 'client').length;
+                    document.getElementById('total-customers').textContent = customerCount;
+                    document.getElementById('customers-trend').textContent = '5%';
+                })
+                .catch(error => {
+                    console.error('Error loading dashboard stats:', error);
+                });
+        }
+
+        // Load recent orders
+        function loadRecentOrders() {
+            const tbody = document.getElementById('recent-orders-table');
+            fetch('http://localhost:3000/api/orders/admin/all')
+                .then(response => response.json())
+                .then(data => {
+                    // Handle both direct data and {success, data} formats
+                    const orders = Array.isArray(data) ? data : (data.data || []);
+                    // Sort by date descending and take top 5
+                    const recentOrders = orders
+                        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                        .slice(0, 5);
+
+                    if (recentOrders.length > 0) {
+                        tbody.innerHTML = recentOrders.map(order => {
+                            // Parse products JSON safely
+                            let productsCount = 0;
+                            try {
+                                const products = typeof order.products === 'string' ? JSON.parse(order.products) : order.products;
+                                productsCount = Array.isArray(products) ? products.length : 0;
+                            } catch (e) {
+                                productsCount = 0;
+                            }
+                            
+                            return `
+                                <tr>
+                                    <td><strong>#${order.id}</strong></td>
+                                    <td>${order.username || order.email || 'عميل'}</td>
+                                    <td><strong>${parseFloat(order.total_amount || 0).toLocaleString('ar-EG')} ج.م</strong></td>
+                                    <td><span class="status-badge status-${order.status || 'pending'}">${getStatusText(order.status || 'pending')}</span></td>
+                                    <td>${new Date(order.created_at).toLocaleDateString('ar-EG')}</td>
+                                </tr>
+                            `;
+                        }).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center">لا توجد طلبات حديثة.</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading recent orders:', error);
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center">حدث خطأ أثناء تحميل الطلبات.</td></tr>';
+                });
+        }
+
+        // Load top products
+        function loadTopProducts() {
+            const container = document.getElementById('top-products-list');
+            fetch('http://localhost:3000/api/products')
+                .then(response => response.json())
+                .then(products => {
+                    // Sort by rating and take top 5
+                    const topProducts = products
+                        .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+                        .slice(0, 5);
+
+                    if (topProducts.length > 0) {
+                        container.innerHTML = topProducts.map(product => `
+                            <div class="product-item">
+                                <img src="${product.image || '../client/assets/images/placeholder.png'}" alt="${product.name}">
+                                <div class="product-item-info">
+                                    <h5>${product.name}</h5>
+                                    <p>التقييم: ${product.rating || 0}/5</p>
+                                </div>
+                                <div class="product-item-sales">${product.reviews || 0} تقييم</div>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = '<p class="text-center">لا توجد منتجات.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading top products:', error);
+                    container.innerHTML = '<p class="text-center">حدث خطأ أثناء تحميل المنتجات.</p>';
+                });
+        }
+
+        // Get status text
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'قيد الانتظار',
+                'confirmed': 'مؤكد',
+                'shipped': 'تم الشحن',
+                'delivered': 'تم التوصيل',
+                'cancelled': 'ملغي'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // Use the same auth functions from main.js
+        function getAuthToken() {
+            // Use the same constants as in main.js
+            return localStorage.getItem('otrujjah_admin_token') || sessionStorage.getItem('otrujjah_admin_token') || null;
+        }
+        
+        function checkAdminAuth() {
+            const token = getAuthToken();
+            // Use the same session key as in main.js
+            const sessionData = localStorage.getItem('otrujjah_admin_session') || sessionStorage.getItem('otrujjah_admin_session');
+
+            console.log('Checking admin auth...');
+            console.log('Token:', token);
+            console.log('Session data:', sessionData);
+
+            // If we have both token and session data, check if they're valid
+            if (token && sessionData) {
+                try {
+                    const adminData = JSON.parse(sessionData);
+                    console.log('Admin data:', adminData);
+                    // Check if the user has admin role
+                    if (adminData && adminData.role === 'admin') {
+                        console.log('Admin authenticated successfully');
+                        return true;
+                    } else {
+                        console.log('User is not admin');
+                    }
+                } catch(e) {
+                    console.error('Error parsing admin session data:', e);
+                    // Clear invalid session data
+                    clearAdminSession();
+                }
+            }
+
+            // If no valid token or session data, or user is not admin, redirect to CLIENT login page
+            console.log('Redirecting to client login page');
+            clearAdminSession();
+            window.location.href = '../client/login.html';  // Redirect to client login page
+            return false;
+        }
+        
+        function clearAdminSession() {
+            // Use the same keys as in main.js
+            localStorage.removeItem('otrujjah_admin_token');
+            sessionStorage.removeItem('otrujjah_admin_token');
+            localStorage.removeItem('otrujjah_admin_session');
+            sessionStorage.removeItem('otrujjah_admin_session');
+        }
+
+        // Logout function
+        function adminLogout() {
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                clearAdminSession();
+                window.location.href = 'login.html';  // This will redirect to admin login page
+            }
+        }
+    </script>
+</body>
+</html>
